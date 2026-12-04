@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Acompaña MVP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Schibsted+Grotesk:wght@600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a usability-test prototype the team presents and tests with older adults
+   IDEA a real phone in the hand, beside the moderator's map of the flow
+   PICTURE the phone itself, large, showing the live screen
+   COLOUR white ground, ink, deep blue for actions, amber for warnings, green for success, dashed violet for simulated parts
+   TYPE Schibsted Grotesk for titles + Atkinson Hyperlegible (designed for low vision) for the app
+   LAYOUT laptop: phone left, screen map and tasks right; phone: title, phone, map below */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1115);--ink:light-dark(#111418,#f3f4f6);--mute:light-dark(#4b5563,#a7adb7);--line:light-dark(#d6dae0,#2c313a);--panel:light-dark(#f4f5f7,#181b21);--act:light-dark(#0b4fc7,#6ea2ff);--warn:light-dark(#8a5a00,#ffc857);--warnbg:light-dark(#fff4d6,#3a2c08);--ok:light-dark(#0f7a3d,#5fd38d);--okbg:light-dark(#e3f6ea,#0f2e1c);--sim:light-dark(#6b3fc4,#b79bff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));max-width:1240px;margin:0 auto}
+h1{font:800 clamp(30px,4vw,44px)/1.05 "Schibsted Grotesk",sans-serif;letter-spacing:-.02em;margin:0 0 6px}
+.lede{color:var(--mute);margin:0 0 22px;max-width:62ch}
+.wrap{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:40px;align-items:start}
+@media(max-width:820px){.wrap{grid-template-columns:minmax(0,1fr)}}
+.phone{width:min(100%,380px);margin:0 auto;border:10px solid light-dark(#1b1e24,#2a2e36);border-radius:44px;background:var(--bg);overflow:hidden;box-shadow:0 1px 0 var(--line)}
+.bar{display:flex;justify-content:space-between;padding:10px 22px 6px;font-size:13px;font-weight:700}
+.who{display:flex;gap:6px;padding:0 14px 8px}
+.who button{flex:1;padding:8px;border-radius:10px;border:1px solid var(--line);background:none;color:var(--ink);font:700 14px inherit;font-family:inherit;cursor:pointer}
+.who button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.scr{min-height:620px;padding:12px 18px 22px;display:flex;flex-direction:column;gap:14px;position:relative}
+.scr h2{font:800 28px/1.15 "Schibsted Grotesk",sans-serif;margin:4px 0 0;letter-spacing:-.01em}
+.scr p{margin:0;font-size:19px}
+.big{display:flex;align-items:center;gap:14px;width:100%;min-height:76px;padding:14px 18px;border-radius:18px;border:2px solid var(--line);background:var(--panel);color:var(--ink);font:700 21px/1.2 inherit;font-family:inherit;text-align:left;cursor:pointer}
+.big:hover{border-color:var(--act)}.big:focus-visible,.btn:focus-visible,.who button:focus-visible{outline:3px solid var(--act);outline-offset:2px}
+.big .ic{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--act);color:#fff;font-size:22px;flex:none}
+.big.help{background:var(--act);border-color:var(--act);color:#fff}.big.help .ic{background:#fff;color:var(--act)}
+.btn{min-height:60px;padding:12px 18px;border-radius:16px;border:2px solid var(--act);background:var(--act);color:#fff;font:700 20px inherit;font-family:inherit;cursor:pointer;width:100%}
+.btn.ghost{background:none;color:var(--act)}
+.row{display:flex;gap:10px}.row .btn{flex:1}
+.stepn{font-size:18px;color:var(--ink);font-weight:700}
+.dots{display:flex;gap:6px}.dots i{height:8px;flex:1;border-radius:4px;background:var(--line)}.dots i.on{background:var(--act)}
+.mock{border:2px solid var(--line);border-radius:16px;padding:14px;display:grid;gap:10px;position:relative;background:var(--panel)}
+.mock .fake{padding:12px;border-radius:12px;border:1px solid var(--line);font-size:17px;background:var(--bg)}
+.mock .target{border:3px solid var(--act);font-weight:700}
+.ring{position:absolute;width:74px;height:74px;border-radius:50%;border:4px dashed var(--sim);pointer-events:none;animation:p 1.6s ease-in-out infinite}
+@keyframes p{50%{transform:scale(1.12)}}
+@media(prefers-reduced-motion:reduce){.ring{animation:none}}
+.sim{display:inline-block;font-size:13px;font-weight:700;color:var(--sim);border:1.5px dashed var(--sim);border-radius:8px;padding:2px 8px}
+.share{background:var(--warnbg);color:var(--warn);border-radius:12px;padding:10px 12px;font-weight:700;font-size:16px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.share button{background:var(--warn);color:var(--bg);border:0;border-radius:12px;min-height:52px;padding:10px 14px;font:700 18px/1.15 inherit;font-family:inherit;cursor:pointer}
+.alert{background:var(--warnbg);border-left:6px solid var(--warn);border-radius:12px;padding:14px;font-size:18px}
+.alert b{color:var(--warn)}
+.okb{background:var(--okbg);color:var(--ok);border-radius:16px;padding:18px;font:800 24px/1.2 "Schibsted Grotesk",sans-serif;text-align:center}
+.msg{border:2px solid var(--line);border-radius:14px;padding:12px;font-size:17px;cursor:pointer;background:var(--panel);text-align:left;color:var(--ink);font-family:inherit;width:100%}
+.msg small{display:block;color:var(--mute);font-size:15px}
+.msg.bad{border-color:var(--warn)}
+.back{align-self:flex-start;background:none;border:0;color:var(--act);font:700 18px inherit;font-family:inherit;padding:6px 0;cursor:pointer}
+.side h3{font:800 20px/1.2 "Schibsted Grotesk",sans-serif;margin:0 0 10px}
+.map{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-bottom:26px}
+.map button{padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:15px/1.3 inherit;font-family:inherit;text-align:left;cursor:pointer}
+.map button.cur{border-color:var(--act);box-shadow:inset 3px 0 0 var(--act);font-weight:700}
+.map button span{display:block;font-size:13px;color:var(--mute)}
+.map .grp{grid-column:1/-1;font-size:14px;font-weight:700;color:var(--mute);margin-top:6px}
+.tasks{border-top:1px solid var(--line);padding-top:18px}
+.tasks ol{margin:0;padding-left:22px;display:grid;gap:8px}
+.tasks li{font-size:15px}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;color:var(--mute);margin-top:18px}
+.tog{display:flex;align-items:center;gap:8px;font-size:15px;margin-bottom:18px}
+.tog input{width:22px;height:22px}
+.note{font-size:13px;color:var(--mute);margin-top:18px}
+</style>
+</head>
+<body>
+<div class="band">
+<h1>Acompaña · MVP navegable</h1>
+<p class="lede">Versión 2, tras la prueba de la Semana 6. Recorre el User Flow de Carmen y Laura: guía paso a paso, ayuda familiar con permiso y aviso de estafa. Lo marcado como <span class="sim">Simulado</span> no funciona de verdad.</p>
+<div class="wrap">
+ <div>
+  <div class="phone" role="region" aria-label="Pantalla del móvil">
+   <div class="bar"><span>10:24</span><span id="dev">Móvil de Carmen</span><span>87 %</span></div>
+   <div class="who" role="group" aria-label="Ver como"><button id="wC" aria-pressed="true">Carmen</button><button id="wL" aria-pressed="false">Laura</button></div>
+   <div id="screen" class="scr" aria-live="polite"></div>
+  </div>
+ </div>
+ <aside class="side">
+  <h3>Mapa de pantallas</h3>
+  <div class="map" id="map"></div>
+  <label class="tog"><input type="checkbox" id="slow"> Simular conexión insuficiente al compartir</label>
+  <div class="tasks">
+   <h3>Tareas de la prueba (Semana 6)</h3>
+   <ol>
+    <li><b>T1 · Carmen:</b> inicia una videollamada con tu nieta Lucía. Empieza en «Inicio».</li>
+    <li><b>T2 · Carmen:</b> abre «Mensajes» y di cuál de los dos es peligroso y por qué.</li>
+    <li><b>T3 · Carmen:</b> en la guía, si te atascas, pide ayuda a tu familia, acepta compartir y deja de compartir al terminar.</li>
+    <li><b>T4 · Laura:</b> atiende la petición de tu madre y señálale el botón sin tocar nada.</li>
+   </ol>
+  </div>
+  <div class="legend"><span><span class="sim">Simulado</span> voz con IA y marcador de RA</span><span>Borde azul: acción principal</span><span>Ámbar: aviso o pantalla compartida</span></div>
+  <p class="note">Contenido de ejemplo: los nombres (Carmen, Laura, Lucía) y los mensajes son ficticios.</p>
+ </aside>
+</div>
+</div>
+
+<script>
+{
+const S = {
+ inicio:{who:'C',g:'Carmen',t:'Inicio',h:`<h2>Buenos días, Carmen</h2>
+  <button class="big" data-go="llamada-directa"><span class="ic" aria-hidden="true">📹</span>Videollamar a Lucía</button>
+  <button class="big" data-go="mensajes"><span class="ic" aria-hidden="true">✉</span>Mensajes <span style="margin-left:auto;font-size:16px;color:var(--warn)">1 posible estafa</span></button>
+  <button class="big" data-go="llamar"><span class="ic" aria-hidden="true">☎</span>Llamar</button>
+  <button class="big help" data-go="ayuda"><span class="ic" aria-hidden="true">?</span>Necesito ayuda</button>
+  <p style="font-size:18px;color:var(--ink)">También puedes decir «Necesito ayuda» en voz alta. <span class="sim">Simulado</span></p>`},
+ 'llamada-directa':{who:'C',g:'Carmen',t:'Elegir tipo de llamada',h:`<button class="back" data-go="inicio">‹ Volver</button><h2>¿Cómo quieres llamar a Lucía?</h2>
+    <button class="big" data-go="ayuda"><span class="ic" aria-hidden="true">?</span>No lo sé, ayúdame</button>
+  <button class="big" data-go="fin"><span class="ic" aria-hidden="true">📹</span>Videollamada</button>`},
+ llamar:{who:'C',g:'Carmen',t:'Llamar (fuera del MVP)',h:`<button class="back" data-go="inicio">‹ Volver</button><h2>Llamar</h2><p>Esta función no forma parte de la prueba.</p>`},
+ ayuda:{who:'C',g:'Carmen',t:'¿Qué quieres hacer?',h:`<button class="back" data-go="inicio">‹ Volver</button><h2>¿Qué quieres hacer?</h2>
+  <p>Toca una opción o dímelo hablando. <span class="sim">Simulado</span></p>
+  <button class="big" data-go="paso1"><span class="ic" aria-hidden="true">📹</span>Videollamar a alguien</button>
+  <button class="big" data-go="mensajes"><span class="ic" aria-hidden="true">✉</span>Saber si un mensaje es seguro</button>
+  <button class="big" data-go="enviada"><span class="ic" aria-hidden="true">👪</span>Pedir ayuda a mi familia</button>`},
+ paso1:{who:'C',g:'Guía',t:'Guía · paso 1 de 3',h:guide(1,'Toca el nombre de Lucía','Está en tu lista de contactos favoritos.',['Lucía (nieta)','Laura (hija)','Centro de salud'],'Lucía (nieta)','paso2')},
+ paso2:{who:'C',g:'Guía',t:'Guía · paso 2 de 3',h:guide(2,'Toca el botón de la cámara','Es el botón que tiene un dibujo de cámara, arriba a la derecha.',['☎ Llamada de voz','📹 Videollamada','✉ Mensaje'],'📹 Videollamada','paso3')},
+ paso3:{who:'C',g:'Guía',t:'Guía · paso 3 de 3',h:guide(3,'Espera a que Lucía conteste','Verás su cara en grande. Si no contesta, puedes volver a intentarlo.',['Llamando a Lucía…'],'Llamando a Lucía…','fin')},
+ enviada:{who:'C',g:'Familia',t:'Petición enviada',h:`<h2>Hemos avisado a Laura</h2>
+  <p>Le hemos dicho que quieres <b>videollamar a Lucía</b>. Cuando conteste, te preguntaremos si puede ver tu pantalla.</p>
+  <p style="font-size:18px;color:var(--ink)">Nadie verá tu pantalla sin que tú lo aceptes.</p>
+  <button class="btn" data-go="permiso">Laura ha contestado</button>
+  <button class="btn ghost" data-go="noresponde">Laura no contesta</button>`},
+ noresponde:{who:'C',g:'Familia',t:'Error · Laura no responde',h:`<div class="alert"><b>Laura no ha contestado todavía.</b><br>No pasa nada. Puedes seguir tú con la guía o volver a avisarla.</div>
+  <button class="btn" data-go="paso1">Seguir con la guía</button><button class="btn ghost" data-go="enviada">Avisar otra vez</button>`},
+ permiso:{who:'C',g:'Familia',t:'¿Compartir pantalla?',h:`<h2>Laura quiere ver tu pantalla</h2>
+  <p>Así podrá señalarte dónde tocar. <b>No podrá tocar nada</b> ni ver otras aplicaciones.</p>
+  <p style="font-size:18px;color:var(--ink)">Para parar, toca el botón amarillo <b>«Dejar de compartir»</b>, que estará siempre arriba.</p>
+  <button class="btn" data-go="compartiendo">Sí, que vea mi pantalla</button>
+  <button class="btn ghost" data-go="nocomparte">No, gracias</button>`},
+ nocomparte:{who:'C',g:'Familia',t:'Salida · no comparte',h:`<h2>De acuerdo</h2><p>No se ha compartido nada. Puedes seguir con la guía.</p><button class="btn" data-go="paso1">Seguir con la guía</button>`},
+ compartiendo:{who:'C',g:'Familia',t:'Compartiendo · marcador',h:`<div class="share">Laura ve tu pantalla<button data-go="dejado">Dejar de compartir</button></div>
+  <p>Laura te señala dónde tocar. Para parar, usa el botón amarillo de arriba.</p>
+  <div class="mock"><div class="fake">☎ Llamada de voz</div><div class="fake target" data-go="dejado-ok">📹 Videollamada</div><div class="fake">✉ Mensaje</div><span class="ring" style="right:6px;top:52px"></span></div>
+  <p style="font-size:18px"><span class="sim">Simulado</span> El círculo lo pone Laura desde su móvil.</p>`},
+ 'dejado-ok':{who:'C',g:'Familia',t:'Tocado · dejar de compartir',h:`<div class="share">Laura ve tu pantalla<button data-go="fin">Dejar de compartir</button></div>
+  <div class="okb">¡Bien! Ya está llamando a Lucía</div><p>Cuando quieras, pulsa «Dejar de compartir» arriba.</p>`},
+ dejado:{who:'C',g:'Familia',t:'Has dejado de compartir',h:`<h2>Has dejado de compartir</h2><p>Laura ya no ve tu pantalla.</p><button class="btn" data-go="paso2">Seguir con la guía</button>`},
+ sinred:{who:'C',g:'Familia',t:'Error · sin conexión',h:`<div class="alert"><b>La conexión no es suficiente para compartir la pantalla.</b><br>No se ha compartido nada. Vamos a seguir con la guía.</div><button class="btn" data-go="paso2">Seguir con la guía</button>`},
+ fin:{who:'C',g:'Carmen',t:'Videollamada',h:`<div class="mock" style="min-height:200px;place-items:center;font-size:20px">📹 Hablando con Lucía · 00:12</div>
+  <div class="okb">Lo has hecho tú, Carmen</div><button class="btn ghost" data-go="inicio">Colgar</button>`},
+ mensajes:{who:'C',g:'Seguridad',t:'Mensajes',h:`<button class="back" data-go="inicio">‹ Volver</button><h2>Mensajes</h2>
+  <button class="msg" data-go="msg-ok"><b>Centro de salud</b><small>Le recordamos su cita del martes 1 a las 10:30.</small></button>
+  <button class="msg bad" data-go="aviso"><b>Banco (número desconocido)</b><span style="display:inline-block;margin:4px 0;background:var(--warnbg);color:var(--warn);font-weight:700;font-size:15px;border-radius:6px;padding:2px 8px">Posible estafa</span><small>Su cuenta ha sido bloqueada. Entre aquí para desbloquearla…</small></button>`},
+ 'msg-ok':{who:'C',g:'Seguridad',t:'Mensaje seguro',h:`<button class="back" data-go="mensajes">‹ Volver</button><h2>Centro de salud</h2><p>Le recordamos su cita del martes 1 a las 10:30.</p><p style="color:var(--ok);font-weight:700">Este remitente está en tus contactos.</p>`},
+ aviso:{who:'C',g:'Seguridad',t:'Aviso de estafa',h:`<button class="back" data-go="mensajes">‹ Volver</button>
+  <div class="alert"><b>Cuidado: este mensaje puede ser una estafa.</b></div>
+  <p><b>Por qué te avisamos:</b></p><p>· Viene de un número que no conoces.<br>· Te mete prisa («cuenta bloqueada»).<br>· Te pide entrar en un enlace.</p>
+  <p style="font-size:18px;color:var(--ink)">Es un aviso automático; tú decides. Tu banco nunca te pedirá claves por mensaje.</p>
+  <button class="btn" data-go="mensajes">No abrir y borrar</button><button class="btn ghost" data-go="enviada">Preguntar a Laura</button>`},
+ 'l-aviso':{who:'L',g:'Laura',t:'Aviso recibido',h:`<div class="alert"><b>Mamá pide ayuda</b><br>Quiere: videollamar a Lucía.<br>Se ha atascado en: elegir el tipo de llamada.</div>
+  <button class="btn" data-go="l-espera">Pedir ver su pantalla</button><button class="btn ghost" data-go="l-luego">Ahora no puedo</button>`},
+ 'l-luego':{who:'L',g:'Laura',t:'Ahora no puedo',h:`<h2>Hemos avisado a tu madre</h2><p>Le diremos que siga con la guía y que la ayudarás más tarde.</p>`},
+ 'l-espera':{who:'L',g:'Laura',t:'Esperando permiso',h:`<h2>Esperando a que mamá acepte</h2><p>Solo verás su pantalla si ella lo acepta.</p><button class="btn" data-go="l-ver">Mamá ha aceptado</button>`},
+ 'l-ver':{who:'L',g:'Laura',t:'Señalar · pantalla de mamá',h:`<div class="share">Ves la pantalla de mamá</div><p>Toca donde quieras señalar. <b>No puedes tocar por ella</b>: así aprende a hacerlo sola.</p>
+  <div class="mock"><div class="fake">☎ Llamada de voz</div><div class="fake" data-go="l-hecho" style="cursor:crosshair">📹 Videollamada</div><div class="fake">✉ Mensaje</div></div>
+  <p style="font-size:18px"><span class="sim">Simulado</span> El marcador sería RA; aquí se muestra como un círculo.</p>`},
+ 'l-hecho':{who:'L',g:'Laura',t:'Confirmación',h:`<div class="okb">Mamá ha tocado el botón. ¡Lo ha hecho ella!</div><p>La sesión se cierra cuando ella deje de compartir. No se guarda ninguna grabación.</p><button class="btn ghost" data-go="l-aviso">Volver al inicio</button>`}
+};
+function guide(n,title,txt,opts,target,next){
+ return `<div class="stepn">Paso ${n} de 3</div><div class="dots">${[1,2,3].map(i=>`<i class="${i<=n?'on':''}"></i>`).join('')}</div>
+ <h2>${title}</h2><p>${txt}</p>
+ <div class="mock">${opts.map(o=>`<div class="fake ${o===target?'target':''}" ${o===target?`data-go="${next}" role="button" tabindex="0"`:''}>${o}</div>`).join('')}</div>
+ <p style="font-size:18px;color:var(--ink)">¿Por qué este paso? Lo sugiere la guía automática. <span class="sim">Simulado</span></p>
+ <button class="btn ghost" data-go="${n>1?'paso'+(n-1):'ayuda'}">↶ Deshacer el último paso</button><button class="big help" data-go="enviada"><span class="ic" aria-hidden="true">👪</span>Pedir ayuda a mi familia</button>`;
+}
+const scr=document.getElementById('screen'),map=document.getElementById('map'),slow=document.getElementById('slow');
+let cur='inicio';
+function go(id){
+ if(id==='compartiendo'&&slow.checked)id='sinred';
+ if(!S[id])id='inicio';
+ cur=id;const s=S[id];
+ scr.innerHTML=s.h;
+ document.getElementById('dev').textContent=s.who==='L'?'Móvil de Laura':'Móvil de Carmen';
+ document.getElementById('wC').setAttribute('aria-pressed',s.who==='C');
+ document.getElementById('wL').setAttribute('aria-pressed',s.who==='L');
+ map.querySelectorAll('button').forEach(b=>b.classList.toggle('cur',b.dataset.go===id));
+ try{history.replaceState(null,'','#'+id)}catch(e){}
+ const f=scr.querySelector('h2,.alert,.okb,.share');if(f){f.setAttribute('tabindex','-1');}
+}
+let g='';map.innerHTML=Object.entries(S).map(([k,v])=>{const head=v.g!==g?`<div class="grp">${v.who==='L'?'Laura · ':'Carmen · '}${v.g}</div>`:'';g=v.g;return head+`<button data-go="${k}">${v.t}<span>#${k}</span></button>`}).join('');
+document.addEventListener('click',e=>{const t=e.target.closest('[data-go]');if(t){e.preventDefault();go(t.dataset.go)}});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('.fake[data-go]')){e.preventDefault();go(e.target.dataset.go)}});
+document.getElementById('wC').onclick=()=>go('inicio');
+document.getElementById('wL').onclick=()=>go('l-aviso');
+const h=location.hash.slice(1);go(/^[a-z0-9-]+$/.test(h)&&S[h]?h:'inicio');
+addEventListener('hashchange',()=>{const k=location.hash.slice(1);if(k!==cur&&S[k])go(k)});
+}
+</script>
+</body>
+</html>
